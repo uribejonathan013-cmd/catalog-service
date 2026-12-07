@@ -1,0 +1,19 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: core-demo-quarkus
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: core-demo-quarkus
+  template:
+    metadata:
+      labels:
+        app: core-demo-quarkus
+    spec:
+      containers:
+      - name: quarkus-app
+        image: tata013/catalog-service:1.0.0
+        ports:
+        - containerPort: 8080
