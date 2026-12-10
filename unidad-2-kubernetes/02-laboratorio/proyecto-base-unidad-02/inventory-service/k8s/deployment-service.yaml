@@ -10,8 +10,8 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxSurge: 1
-      maxUnavailable: 0
+      maxSurge: 1           # Permite 1 Pod extra durante actualización
+      maxUnavailable: 0     # NUNCA permite 0 Pods: zero-downtime
   selector:
     matchLabels:
       app: inventory-service
@@ -24,17 +24,44 @@ spec:
       containers:
       - name: inventory-service
         image: tata013/inventory-service:1.0.0
-        imagePullPolicy: Always
+        imagePullPolicy: Always            # Siempre tira imagen fresca de Docker Hub
         ports:
         - containerPort: 8080
           name: http
+
+        # INYECCIÓN DE VARIABLES desde ConfigMap y Secret
+        env:
+        - name: APP_ENVIRONMENT
+          valueFrom:
+            configMapKeyRef:
+              name: inventory-config
+              key: APP_ENVIRONMENT
+        - name: INVENTORY_DB_HOST
+          valueFrom:
+            configMapKeyRef:
+              name: inventory-config
+              key: INVENTORY_DB_HOST
+        - name: LOG_LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: inventory-config
+              key: LOG_LEVEL
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: inventory-secrets
+              key: DB_PASSWORD
+
         resources:
           requests:
-            cpu: "100m"
+            cpu: "100m"        # Crítico: HPA calcula porcentajes basado en esta solicitud
             memory: "256Mi"
           limits:
             cpu: "500m"
             memory: "512Mi"
+
+        # 1. StartupProbe: ¿Arrancó la JVM correctamente?
+        # Endpoint: curl http://localhost:8080/health/started
         startupProbe:
           httpGet:
             path: /health/started
@@ -42,7 +69,10 @@ spec:
           initialDelaySeconds: 5
           periodSeconds: 3
           timeoutSeconds: 2
-          failureThreshold: 20
+          failureThreshold: 20          # Máx 20 reintentos (60 segundos)
+
+        # 2. ReadinessProbe: ¿Listo para recibir tráfico?
+        # Endpoint: curl http://localhost:8080/health/ready
         readinessProbe:
           httpGet:
             path: /health/ready
@@ -51,6 +81,9 @@ spec:
           periodSeconds: 5
           timeoutSeconds: 2
           failureThreshold: 2
+
+        # 3. LivenessProbe: ¿Sigue vivo o se quedó colgado?
+        # Endpoint: curl http://localhost:8080/health/live
         livenessProbe:
           httpGet:
             path: /health/live
