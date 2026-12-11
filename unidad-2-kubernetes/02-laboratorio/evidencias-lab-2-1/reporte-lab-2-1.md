@@ -22,28 +22,28 @@ Explorar los componentes internos del plano de control (*Control Plane*) y nodos
 ### 3.1 Inspección del Control Plane y Componentes del Clúster
 Mediante `kubectl get nodes`, `kubectl get componentstatuses` y `kubectl get pods -n kube-system` se verificó que el nodo local (`docker-desktop`) se encuentra en estado `Ready` y que todos los componentes críticos del sistema (`etcd`, `kube-apiserver`, `kube-controller-manager`, `kube-scheduler`, `coredns` y `kube-proxy`) operan saludables y sin reinicios.
 
-![Control Plane y componentes del sistema](evidencias-lab-2-1/01-control-plane-y-componentstatuses.jpeg)
+![Control Plane y componentes del sistema](01-control-plane-y-componentstatuses.jpeg)
 
 ---
 
 ### 3.2 Despliegue y Registro de Eventos (`Deployment`)
 Al aplicar el manifiesto `demo-deployment.yaml`, el controlador de despliegues creó automáticamente un `ReplicaSet` y programó los Pods en el nodo disponible. Con `kubectl describe` se observaron los eventos del ciclo de vida (`Scheduled`, `Pulling`, `Pulled`, `Created` y `Started`), confirmando la transición limpia hasta el estado `Running`.
 
-![Eventos del Deployment](evidencias-lab-2-1/02-eventos-deployment.jpeg)
+![Eventos del Deployment](02-eventos-deployment.jpeg)
 
 ---
 
 ### 3.3 Verificación de Red Plana (*Flat Network*) e IPs de Pods
 Al consultar los Pods con `kubectl get pods -o wide`, se comprobó que Kubernetes asigna a cada Pod una dirección IP privada única dentro del rango interno del clúster (`10.1.x.x`), permitiendo que cada réplica tenga su propio espacio de red aislado sin conflictos de puertos.
 
-![Red plana e IPs asignadas a los Pods](evidencias-lab-2-1/03-red-plana-ips.jpeg)
+![Red plana e IPs asignadas a los Pods](03-red-plana-ips.jpeg)
 
 ---
 
 ### 3.4 Prueba de Conectividad Interna entre Pods (`curl`)
 Siguiendo el principio de red plana de Kubernetes (donde todos los Pods pueden comunicarse directamente entre sí por IP sin necesidad de NAT), se ejecutó `curl` desde un Pod cliente hacia la dirección IP interna de otro Pod, obteniendo respuesta HTTP exitosa y validando la comunicación directa dentro del clúster.
 
-![Conectividad directa entre Pods mediante curl](evidencias-lab-2-1/04-conectividad-curl.jpeg)
+![Conectividad directa entre Pods mediante curl](04-conectividad-curl.jpeg)
 
 ---
 
@@ -53,7 +53,7 @@ Al inspeccionar los recursos con `kubectl get deployment,rs,pods` y sus referenc
 2. El **`ReplicaSet`** supervisa constantemente los **`Pods`** mediante selectores de etiquetas (`labels`).
 3. Si un Pod es eliminado manualmente, el `ReplicaSet` detecta la discrepancia entre el estado actual y el deseado y crea inmediatamente un Pod de reemplazo.
 
-![Jerarquía de objetos en Kubernetes](evidencias-lab-2-1/05-jerarquia-objetos.jpeg)
+![Jerarquía de objetos en Kubernetes](05-jerarquia-objetos.jpeg)
 
 ---
 

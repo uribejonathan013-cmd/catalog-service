@@ -22,7 +22,7 @@ Implementar y orquestar dos microservicios en Kubernetes (`catalog-service` here
 1. **Endpoint REST (`/v1/inventory`):** Implementado en `InventoryResource.java` devolviendo estado operativo en formato JSON (`service`, `status`, `timestamp`).
 2. **Empaquetado Docker:** Se construyó la imagen ligera multicapa en 4 capas (`/deployments/lib`, `*.jar`, `/deployments/app`, `/deployments/quarkus`) y se publicó en Docker Hub bajo el repositorio `tata013/inventory-service:1.0.0`.
 
-![Build y Push a Docker Hub](evidencias-lab-2-2/01-build-push-dockerhub.jpeg)
+![Build y Push a Docker Hub](01-build-push-dockerhub.jpeg)
 
 ---
 
@@ -37,9 +37,9 @@ En `proyecto-base-unidad-02/inventory-service/k8s/deployment-service.yaml` se de
 ### Validación de Despliegue y Endpoints de Salud
 Se desplegaron ambos servicios mediante `kubectl apply` y se verificó mediante `kubectl describe pod` y `kubectl exec` que las tres sondas respondieran `{"status": "UP"}`:
 
-![Despliegue Multiservicio](evidencias-lab-2-2/02-despliegue-multiservicio.jpeg)
+![Despliegue Multiservicio](02-despliegue-multiservicio.jpeg)
 
-![Validación Health Probes](evidencias-lab-2-2/03-validacion-health-probes.jpeg)
+![Validación Health Probes](03-validacion-health-probes.jpeg)
 
 ---
 
@@ -47,7 +47,7 @@ Se desplegaron ambos servicios mediante `kubectl apply` y se verificó mediante 
 Para comprobar la resiliencia del `ReplicaSet` (`replicas: 2`), se eliminó manualmente uno de los Pods activos mediante `kubectl delete pod`:
 * El controlador detectó de inmediato la desviación respecto al estado deseado y creó un Pod de reemplazo (`Pending` -> `ContainerCreating` -> `1/1 Running`) en aproximadamente 10 segundos sin intervención manual.
 
-![Autorreparación Self-Healing](evidencias-lab-2-2/04-autorreparacion-self-healing.jpeg)
+![Autorreparación Self-Healing](04-autorreparacion-self-healing.jpeg)
 
 ---
 
@@ -56,9 +56,9 @@ Se configuró la estrategia `RollingUpdate` con `maxSurge: 1` y `maxUnavailable:
 1. **Actualización a `v1.1.0`:** Se incorporó el campo `"version": "v1.1.0"` en `InventoryResource.java`, se publicó `tata013/inventory-service:1.1.0` en Docker Hub y se aplicó en caliente con `kubectl set image deployment/inventory-service`. Kubernetes levantó cada réplica nueva y esperó a que pasara su `ReadinessProbe` antes de terminar las réplicas anteriores.
 2. **Rollback a `v1.0.0`:** Mediante `kubectl rollout undo deployment/inventory-service`, se revirtió el despliegue a la versión anterior reutilizando el `ReplicaSet` previo escalado a `0`, verificando con `kubectl rollout history` y `curl` la restauración inmediata del payload de `v1.0.0`.
 
-![Rolling Update v1.1.0](evidencias-lab-2-2/05-rolling-update-v1-1-0.jpeg)
+![Rolling Update v1.1.0](05-rolling-update-v1-1-0.jpeg)
 
-![Rollback e Historial](evidencias-lab-2-2/06-rollback-historial.jpeg)
+![Rollback e Historial](06-rollback-historial.jpeg)
 
 ---
 
